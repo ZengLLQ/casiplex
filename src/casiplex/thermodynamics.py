@@ -513,14 +513,14 @@ def mccaskill_partition(
                 )
 
             # Unpaired j: Q[i, j-1]
-            acc = log_q[i, j - 1]
+            acc = float(log_q[i, j - 1])
             # Paired (k, j) for i <= k <= j - min_loop - 1
             k_start = max(i, j - max_span)
             k_end = j - min_loop - 1
             for k in range(k_start, k_end + 1):
                 if pair_valid[k, j]:
-                    left = 0.0 if k == i else log_q[i, k - 1]
-                    acc = _logsumexp_pair(acc, left + log_qb[k, j])
+                    left = 0.0 if k == i else float(log_q[i, k - 1])
+                    acc = _logsumexp_pair(acc, left + float(log_qb[k, j]))
             log_q[i, j] = acc
 
     # Exact outside recursion for P[i, j] = exp(log_Qb[i, j] + log_P_ext[i, j] - log_Q[0, n-1])
@@ -534,9 +534,9 @@ def mccaskill_partition(
             if not pair_valid[i, j]:
                 continue
             # Outer context: (i, j) is outermost pair in [0, n-1]
-            left_out = 0.0 if i == 0 else log_q[0, i - 1]
-            right_out = 0.0 if j == n - 1 else log_q[j + 1, n - 1]
-            ext = left_out + right_out
+            left_out = 0.0 if i == 0 else float(log_q[0, i - 1])
+            right_out = 0.0 if j == n - 1 else float(log_q[j + 1, n - 1])
+            ext = float(left_out + right_out)
 
             # Nested directly inside an enclosing pair (p, q)
             p_min = max(0, j - max_span)
@@ -544,9 +544,9 @@ def mccaskill_partition(
                 q_max = min(n - 1, p + max_span)
                 for q in range(j + 1, q_max + 1):
                     if pair_valid[p, q]:
-                        left_mid = 0.0 if p + 1 == i else log_q[p + 1, i - 1]
-                        right_mid = 0.0 if j + 1 == q else log_q[j + 1, q - 1]
-                        term = (
+                        left_mid = 0.0 if p + 1 == i else float(log_q[p + 1, i - 1])
+                        right_mid = 0.0 if j + 1 == q else float(log_q[j + 1, q - 1])
+                        term = float(
                             log_p_ext[p, q]
                             + pair_score[p, q]
                             + loop_init
