@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "casiplex"
+version = "0.1.0"
+description = "RNA-targeting CRISPR-Cas13d guide biophysics, collateral cleavage kinetics, combinatorial dual-guide epistasis scoring, and single-cell Perturb-seq regulatory inference."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [
+    {name = "ZengLLQ"}
+]
+keywords = [
+    "crispr-cas13",
+    "rna-targeting",
+    "perturb-seq",
+    "synthetic-lethality",
+    "genetic-interactions",
+    "functional-genomics",
+    "pooled-crispr-screens",
+    "guide-rna-design",
+    "causal-inference",
+    "bioinformatics",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+    "flake8>=6.1",
+    "mypy>=1.7",
+]
+
+[project.scripts]
+casiplex = "casiplex.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src"
+packages = ["casiplex"]
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+check_untyped_defs = true
+disallow_untyped_defs = true

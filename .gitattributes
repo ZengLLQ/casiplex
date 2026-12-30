@@ -1,0 +1,8 @@
+*.json linguist-detectable=false
+*.csv linguist-detectable=false
+*.tsv linguist-detectable=false
+*.fasta linguist-detectable=false
+*.fa linguist-detectable=false
+*.txt linguist-detectable=false
+*.md linguist-detectable=false
+tests/fixtures/** linguist-detectable=false

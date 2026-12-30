@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Bytecode compilation check
+        run: python -m compileall -q src tests examples
+
+      - name: Lint with flake8
+        run: flake8 src tests examples
+
+      - name: Type check with mypy
+        run: mypy src
+
+      - name: Run pytest suite
+        env:
+          PYTHONIOENCODING: ascii
+        run: pytest -v
+
+      - name: CLI smoke tests (ASCII enforced)
+        env:
+          PYTHONIOENCODING: ascii
+        run: |
+          casiplex --help
+          python -m casiplex.cli benchmark
+          python -m casiplex.cli design --seed 42 --top-k 5
+          python -m casiplex.cli collateral --seed 42
+          python -m casiplex.cli screen --seed 42
+          python -m casiplex.cli epistasis --seed 42
+          python -m casiplex.cli perturbseq --seed 42
+          python -m casiplex.cli optimize --seed 42
+          python -m casiplex.cli sensitivity --seed 42 --samples 64
+          python -m casiplex.cli demo --seed 42
+
+      - name: Run standalone example scripts (ASCII enforced)
+        env:
+          PYTHONIOENCODING: ascii
+        run: |
+          python examples/01_cas13d_guide_design_and_collateral.py
+          python examples/02_dual_guide_screen_cnv_epistasis.py
+          python examples/03_perturbseq_mixscape_causal_grn.py
+          python examples/04_multiplex_nsga2_active_learning_uq.py
