@@ -622,10 +622,9 @@ def compare_solvers(
     if checker is not None:
         checker(traj_radau.fluorescence)
     denom = max(float(np.max(np.abs(traj_radau.fluorescence))), 1.0)
-    rel_l2 = float(
-        np.linalg.norm(traj_radau.fluorescence - traj_rk45.fluorescence)
-        / max(np.linalg.norm(traj_radau.fluorescence), 1e-12)
-    )
+    num = float(np.linalg.norm(traj_radau.fluorescence - traj_rk45.fluorescence))
+    den = max(float(np.linalg.norm(traj_radau.fluorescence)), 1e-12)
+    rel_l2 = num / den
     max_rel = float(np.max(np.abs(traj_radau.fluorescence - traj_rk45.fluorescence)) / denom)
     return {
         "rel_l2_diff": rel_l2,

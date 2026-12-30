@@ -126,7 +126,7 @@ def tv_1d_denoise_admm(
     u = np.zeros_like(z)
     thresh = lam / rho
 
-    for _ in range(max_iter):
+    for it in range(max_iter):
         # D^T (z - u)
         v = z - u
         dt_v = np.zeros(n, dtype=np.float64)
@@ -134,14 +134,16 @@ def tv_1d_denoise_admm(
         dt_v[1:-1] = v[:-1] - v[1:]
         dt_v[-1] = v[-1]
 
-        x_new = np.linalg.solve(mat, y + rho * dt_v)
+        x_new = np.asarray(np.linalg.solve(mat, y + rho * dt_v), dtype=np.float64)
         dx = np.diff(x_new)
         # Soft-thresholding proximal step
         tmp = dx + u
         z_new = np.sign(tmp) * np.maximum(np.abs(tmp) - thresh, 0.0)
         u_new = u + dx - z_new
 
-        if np.linalg.norm(x_new - x) < tol * (1.0 + np.linalg.norm(x)):
+        primal_diff = float(np.linalg.norm(x_new - x))
+        dual_diff = float(np.linalg.norm(z_new - z))
+        if it > 0 and max(primal_diff, dual_diff) < tol * (1.0 + float(np.linalg.norm(x))):
             x = x_new
             break
         x, z, u = x_new, z_new, u_new
@@ -232,7 +234,7 @@ def deconvolve_cnv_bias(
             bj = basis_per_cl[j]
             lhs = bj.T @ bj + pen
             rhs = bj.T @ resid_j
-            raw_curve = np.linalg.solve(lhs, rhs)
+            raw_curve = np.asarray(np.linalg.solve(lhs, rhs), dtype=np.float64)
             weights_j = np.maximum(bj.sum(axis=0), 0.1)
             mono_curve = pava_isotonic_decreasing(raw_curve, weights=weights_j)
             # Zero-anchor at diploid CN = 2 so diploid genes suffer zero shift
